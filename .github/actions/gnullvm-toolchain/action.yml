@@ -1,0 +1,31 @@
+runs:
+  using: composite
+  steps:
+    - name: Install gnullvm toolchain
+      shell: pwsh
+      run: |
+        $version = '20261202'
+        $hostArch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
+        $archive = Join-Path $env:RUNNER_TEMP 'llvm-mingw.zip'
+        $toolchain = Join-Path $env:RUNNER_TEMP "llvm-mingw-$version-ucrt-$hostArch"
+
+        $hostUrl = 'https://github.com'
+        $repoPath = 'mstorsjo/llvm-mingw/releases/download'
+        $uri = "$hostUrl/$repoPath/$version/llvm-mingw-$version-ucrt-$hostArch.zip"
+
+        Invoke-WebRequest -Uri $uri -OutFile $archive
+        Expand-Archive -Path $archive -DestinationPath $env:RUNNER_TEMP
+
+        Add-Content $env:GITHUB_PATH (Join-Path $toolchain 'bin')
+
+        @(
+          'AR_i686_pc_windows_gnullvm=i686-w64-mingw32-ar',
+          'CC_i686_pc_windows_gnullvm=i686-w64-mingw32-clang',
+          'CARGO_TARGET_I686_PC_WINDOWS_GNULLVM_LINKER=i686-w64-mingw32-clang',
+          'AR_x86_64_pc_windows_gnullvm=x86_64-w64-mingw32-ar',
+          'CC_x86_64_pc_windows_gnullvm=x86_64-w64-mingw32-clang',
+          'CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=x86_64-w64-mingw32-clang',
+          'AR_aarch64_pc_windows_gnullvm=aarch64-w64-mingw32-ar',
+          'CC_aarch64_pc_windows_gnullvm=aarch64-w64-mingw32-clang',
+          'CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=aarch64-w64-mingw32-clang'
+        ) | Add-Content $env:GITHUB_ENV

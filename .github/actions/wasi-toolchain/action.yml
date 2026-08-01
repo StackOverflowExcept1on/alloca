@@ -1,0 +1,27 @@
+name: Install wasi toolchain
+description: Install wasi-sdk + wasmtime and configure Cargo runners
+
+inputs:
+  wasmtime-version:
+    description: wasmtime version to install
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Install wasi-sdk
+      uses: bytecodealliance/setup-wasi-sdk-action@v1
+
+    - name: Install wasmtime
+      uses: bytecodealliance/actions/wasmtime/setup@v1
+      with:
+        version: ${{ inputs.wasmtime-version }}
+
+    - name: Configure Cargo runners
+      shell: bash
+      run: |
+        echo 'CARGO_TARGET_WASM32_WASIP1_RUNNER=wasmtime' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_WASM32_WASIP1_THREADS_RUNNER=wasmtime --wasm threads=y,shared-memory=y --wasi threads=y' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_WASM32_WASIP2_RUNNER=wasmtime' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_WASM32_WASIP3_RUNNER=wasmtime' >> "$GITHUB_ENV"

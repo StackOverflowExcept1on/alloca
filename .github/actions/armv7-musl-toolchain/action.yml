@@ -1,0 +1,16 @@
+runs:
+  using: composite
+  steps:
+    - name: Install armv7-musl toolchain
+      shell: bash
+      run: |
+        sudo apt update
+        sudo apt install --yes gcc-arm-linux-gnueabi qemu-user
+
+    - name: Configure armv7-musl toolchain
+      shell: bash
+      run: |
+        echo 'AR_armv7_unknown_linux_musleabi=arm-linux-gnueabi-ar' >> "$GITHUB_ENV"
+        echo 'CC_armv7_unknown_linux_musleabi=arm-linux-gnueabi-gcc' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABI_LINKER=arm-linux-gnueabi-gcc' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABI_RUNNER=qemu-arm' >> "$GITHUB_ENV"
