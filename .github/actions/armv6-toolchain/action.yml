@@ -1,0 +1,16 @@
+runs:
+  using: composite
+  steps:
+    - name: Install armv6 toolchain
+      shell: bash
+      run: |
+        sudo apt update
+        sudo apt install --yes gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf qemu-user
+
+    - name: Configure armv6 toolchain
+      shell: bash
+      run: |
+        echo 'CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABI_LINKER=arm-linux-gnueabi-gcc' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABI_RUNNER=qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabi' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_LINKER=arm-linux-gnueabihf-gcc' >> "$GITHUB_ENV"
+        echo 'CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUNNER=qemu-arm -L /usr/arm-linux-gnueabihf' >> "$GITHUB_ENV" # https://github.com/rust-lang/rust/issues/145264
